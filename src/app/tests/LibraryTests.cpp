@@ -745,6 +745,33 @@ struct BiosGapLibrary : patsgui::SampleLibrary {
     std::vector<patsgui::SystemId> systemsMissingBios() override { return gaps; }
 };
 
+// Two kinds of system: by kind the console Zeta comes first, by name the computer alpha.
+struct KindsLibrary : patsgui::SampleLibrary {
+    bool byName = false;
+    bool systemsByName() override { return byName; }
+    std::vector<patsgui::SystemInfo> systems() override {
+        std::vector<patsgui::SystemInfo> out(2);
+        out[0].id = out[0].name = "alpha"; out[0].order = 1;
+        out[1].id = out[1].name = "Zeta"; out[1].order = 0;
+        return out;
+    }
+};
+
+TEST(systems_tab_order_follows_the_setting) {
+    KindsLibrary lib;
+    patsgui::Services services{lib};
+    patsgui::SystemsTab tab(services);
+    auto first = [&] { tab.focusSystem("alpha"); tab.handle(Event::Up); tab.handle(Event::Confirm); return tab.takeOpenRequest(); };
+    CHECK_EQ(first(), std::string("Zeta"));
+    lib.byName = true;
+    CHECK(tab.update(0.1f));             // the grid follows the switch at once
+    CHECK(!tab.update(0.1f));
+    CHECK_EQ(first(), std::string("alpha"));
+    lib.byName = false;
+    CHECK(tab.update(0.1f));
+    CHECK_EQ(first(), std::string("Zeta"));
+}
+
 TEST(systems_tab_redraws_when_the_bios_answer_changes) {
     BiosGapLibrary lib;
     patsgui::Services services{lib};

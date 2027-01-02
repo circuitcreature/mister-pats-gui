@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <strings.h>
 
 #include "app/EmptyPages.h"
 #include "app/GridPage.h"
@@ -62,10 +63,14 @@ void SystemsTab::reload() {
     all_.clear();
     shown_.clear();
     showArcade_ = library_.showArcadeInSystems();
+    byName_ = library_.systemsByName();
     std::vector<SystemInfo> list = library_.systems();
-    // Classic order: the catalog's (grouped) order; the library's name order breaks ties.
+    // Classic order: the catalog's (grouped) order; the library's name order breaks ties. Or one list by name, when the user wants that.
     std::stable_sort(list.begin(), list.end(),
-                     [](const SystemInfo &a, const SystemInfo &b) { return a.order < b.order; });
+                     [this](const SystemInfo &a, const SystemInfo &b) {
+                         if (byName_) return strcasecmp(regionalSystemName(a.name).c_str(), regionalSystemName(b.name).c_str()) < 0;
+                         return a.order < b.order;
+                     });
     for (const SystemInfo &s : list) {
         all_.push_back(s);   // the visibility list names every system with games, as Classic does
         if (!s.hidden && (!s.isArcade || showArcade_)) shown_.push_back(s);
@@ -84,7 +89,8 @@ bool SystemsTab::update(float) {
     std::vector<SystemId> noBios = library_.systemsMissingBios();
     const bool biosChanged = noBios != noBios_;
     if (biosChanged) noBios_ = std::move(noBios);
-    if (library_.revision() == revision_ && library_.showArcadeInSystems() == showArcade_) return biosChanged;
+    if (library_.revision() == revision_ && library_.showArcadeInSystems() == showArcade_ &&
+        library_.systemsByName() == byName_) return biosChanged;
     reload();
     return true;
 }

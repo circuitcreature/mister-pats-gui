@@ -824,9 +824,11 @@ int main() {
         check(preferences.checkForUpdates(), "a new installation has the defaults");
         preferences.setShowGamesTab(false);
         preferences.setFontSizeScale(130);
+        check(!preferences.sortSystemsByName(), "the Systems tab is sorted by kind unless the user changes it");
+        preferences.setSortSystemsByName(true);
         Preferences again;
         again.load();
-        check(!again.showGamesTab() && again.fontSizeScale() == 130 && again.checkForUpdates(), "preferences come back from the database");
+        check(!again.showGamesTab() && again.fontSizeScale() == 130 && again.sortSystemsByName() && again.checkForUpdates(), "preferences come back from the database");
         HiddenSystems hidden, reread;
         hidden.load();
         hidden.toggle("SNES");

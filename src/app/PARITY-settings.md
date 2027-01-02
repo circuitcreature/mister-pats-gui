@@ -165,6 +165,7 @@ All 13 rows are in Classic's order with Classic's labels and help texts (compare
 | Show Games tab | interface.gamestab | Switch | On | done; the tab row follows it every frame |
 | Show Arcade tab | interface.arcadetab | Switch | On | done; the tab shows only with an Arcade system in the library |
 | Show Arcade in Consoles | interface.arcadeconsoles | Switch | Off | done (the Systems tab polls it) |
+| (none) Sort consoles by name | interface.consolesbyname | Switch | Off | new; the Systems tab polls it |
 | Start tab | interface.starttab | Value, cycles | Home, Favorites, Consoles, Games, Arcade | done; applied when the GUI opens |
 | Tab display | interface.tabdisplay | Value, cycles | Names, Icons, Both | done |
 | Color theme | interface.theme | Value, cycles | all 22 Classic themes, same order | done; the framework has all 22 (owner decision), the names say the color (FI5) |

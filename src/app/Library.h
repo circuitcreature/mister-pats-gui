@@ -329,6 +329,8 @@ public:
     // ---- Systems tab: the "Show Arcade in Consoles" preference. When true the Systems tab also lists
     // arcade systems (hidden flags still apply). Default false.
     virtual bool showArcadeInSystems() { return false; }
+    // ---- Systems tab: the "Sort consoles by name" preference. True: one list by the shown name; false: SystemInfo::order. Cheap: called every frame.
+    virtual bool systemsByName() { return false; }
     // ---- Systems tab: the systems that need a BIOS file the check did not find (a required file that is missing, the wrong size or unreadable).
     // Empty until the check has run. Cheap: called every frame. Default none.
     virtual std::vector<SystemId> systemsMissingBios() { return std::vector<SystemId>(); }

@@ -102,6 +102,7 @@ bool Preferences::load(const std::string &file) {
     showFavoritesTab_ = true;
     showPlaylistsTab_ = true;
     showArcadeInConsoles_ = false;
+    sortSystemsByName_ = false;
     organizeGameVersions_ = true;
     gameFolders_ = gamefolders::Config();
     tabDisplay_ = TabDisplay::Names;
@@ -183,6 +184,7 @@ bool Preferences::load(const std::string &file) {
         else if (line == "showFavoritesTab=0") showFavoritesTab_ = false;
         else if (line == "showPlaylistsTab=0") showPlaylistsTab_ = false;
         else if (line == "showArcadeInConsoles=1") showArcadeInConsoles_ = true;
+        else if (line == "sortSystemsByName=1") sortSystemsByName_ = true;
         else if (line == "organizeGameVersions=0") organizeGameVersions_ = false;
         else if (line == "startTab=favorites" || line == "startTab=systems" ||
                  line == "startTab=games" || line == "startTab=arcade" || line == "startTab=playlists")
@@ -350,6 +352,11 @@ void Preferences::setShowArcadeTab(bool show) {
 
 void Preferences::setShowArcadeInConsoles(bool show) {
     showArcadeInConsoles_ = show;
+    save();
+}
+
+void Preferences::setSortSystemsByName(bool on) {
+    sortSystemsByName_ = on;
     save();
 }
 
@@ -662,6 +669,7 @@ bool Preferences::save() const {
     if (!showFavoritesTab_) out << "showFavoritesTab=0\n";
     if (!showPlaylistsTab_) out << "showPlaylistsTab=0\n";
     if (showArcadeInConsoles_) out << "showArcadeInConsoles=1\n";
+    if (sortSystemsByName_) out << "sortSystemsByName=1\n";
     if (!organizeGameVersions_) out << "organizeGameVersions=0\n";
     if (startTab_ != "home") out << "startTab=" << startTab_ << "\n";
     if (tabDisplay_ == TabDisplay::Icons) out << "tabDisplay=icons\n";

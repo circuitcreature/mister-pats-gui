@@ -5,6 +5,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **Sort consoles by name.** A new switch under Settings -> Interface shows the Systems tab as one list from A to Z. It is off by default: the order by kind of system and then by name stays as it is. Also over the API and MCP (`sortSystemsByName`).
+
 ## [0.11.0] - 2027-01-01
 
 ### Added

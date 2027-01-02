@@ -17,7 +17,7 @@ namespace patsgui {
 
 class SampleInterfaceService : public InterfaceService, public SampleControl {
 public:
-    bool gamesTab = true, favoritesTab = true, playlistsTab = true, arcadeTab = true, arcadeInConsoles = false, dark = true, boxArt = true, descriptions = false, screenshots = true, autoStart = false, smallGrid = false,
+    bool gamesTab = true, favoritesTab = true, playlistsTab = true, arcadeTab = true, arcadeInConsoles = false, consolesByName = false, dark = true, boxArt = true, descriptions = false, screenshots = true, autoStart = false, smallGrid = false,
          startSnd = true, menuSnd = true;
     bool hasArcade = true;            // the library has an Arcade system (Classic: Library::arcadeSystem() != nullptr)
     bool printSounds = false;         // --set interface.soundlog=1: every played sound goes to stdout
@@ -44,6 +44,8 @@ public:
     bool arcadeTabVisible() const override { return arcadeTab && hasArcade; }
     bool showArcadeInConsoles() const override { return arcadeInConsoles; }
     void setShowArcadeInConsoles(bool on) override { arcadeInConsoles = on; }
+    bool sortSystemsByName() const override { return consolesByName; }
+    void setSortSystemsByName(bool on) override { consolesByName = on; }
     std::string startTab() const override { return tab; }
     void setStartTab(const std::string &t) override { tab = t; }
     int tabDisplay() const override { return display; }
@@ -101,6 +103,7 @@ public:
         if (key == "interface.gamestab") { gamesTab = on; return true; }
         if (key == "interface.arcadetab") { arcadeTab = on; return true; }
         if (key == "interface.arcadeconsoles") { arcadeInConsoles = on; return true; }
+        if (key == "interface.consolesbyname") { consolesByName = on; return true; }
         if (key == "interface.starttab") { tab = v; return true; }
         if (key == "interface.tabdisplay") { display = v == "icons" ? 1 : v == "both" ? 2 : 0; return true; }
         if (key == "interface.theme") { theme = std::atoi(v.c_str()); return true; }
@@ -120,7 +123,7 @@ public:
         return {"interface.systems=<count>  systems with games (Manage Consoles)",
                 "interface.hidden=<count>  the first <count> of them hidden",
                 "interface.arcade=0|1  the library has Arcade games (the Arcade tab needs them)",
-                "interface.gamestab=0|1  interface.arcadetab=0|1  interface.arcadeconsoles=0|1",
+                "interface.gamestab=0|1  interface.arcadetab=0|1  interface.arcadeconsoles=0|1  interface.consolesbyname=0|1",
                 "interface.starttab=home|favorites|systems|games|arcade  interface.tabdisplay=names|icons|both",
                 "interface.theme=<0..21>  interface.dark=0|1  interface.boxart=0|1  interface.smallgrid=0|1  interface.descriptions=0|1  interface.screenshots=0|1",
                 "interface.startsound=0|1  interface.menusounds=0|1  interface.soundlog=0|1 (prints played sounds)",

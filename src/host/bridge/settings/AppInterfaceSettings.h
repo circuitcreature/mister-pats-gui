@@ -29,6 +29,8 @@ public:
     bool arcadeTabVisible() const override;
     bool showArcadeInConsoles() const override;
     void setShowArcadeInConsoles(bool on) override;
+    bool sortSystemsByName() const override;
+    void setSortSystemsByName(bool on) override;
     std::string startTab() const override;
     void setStartTab(const std::string &tab) override;
     int tabDisplay() const override;

@@ -657,6 +657,8 @@ bool AppLibraryAdapter::showArcadeInSystems() {
     return context_.preferences.showArcadeInConsoles();
 }
 
+bool AppLibraryAdapter::systemsByName() { return context_.preferences.sortSystemsByName(); }
+
 void AppLibraryAdapter::setSystemHidden(const SystemId &id, bool hidden) {
     if (context_.hiddenSystems.contains(id) != hidden) {
         context_.hiddenSystems.toggle(id);   // saves itself

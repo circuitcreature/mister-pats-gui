@@ -31,6 +31,9 @@ public:
 
     bool showArcadeInConsoles() const { return showArcadeInConsoles_; }
     void setShowArcadeInConsoles(bool show);
+    // The Systems tab as one list by name. Off: by kind of system (consoles, computers, ...), then by name.
+    bool sortSystemsByName() const { return sortSystemsByName_; }
+    void setSortSystemsByName(bool on);
     // Settings -> Library -> Game folders (GameFolders.h).
     const gamefolders::Config &gameFolders() const { return gameFolders_; }
     void setGameFolders(const gamefolders::Config &config);
@@ -191,6 +194,7 @@ private:
     bool showFavoritesTab_ = true;
     bool showPlaylistsTab_ = true;
     bool showArcadeInConsoles_ = false;
+    bool sortSystemsByName_ = false;
     bool organizeGameVersions_ = true;
     gamefolders::Config gameFolders_;
     TabDisplay tabDisplay_ = TabDisplay::Names;

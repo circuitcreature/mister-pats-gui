@@ -38,6 +38,8 @@ const MenuCategory &table() {
                    "Classic: Manage consoles screen (onManageSystems)"),
             toggle("interface.arcadeconsoles", "Show Arcade in Consoles",
                    "Add Arcade to the Consoles grid. The Arcade tab has its own list either way.", false),
+            toggle("interface.consolesbyname", "Sort consoles by name",
+                   "Show the Consoles grid as one list from A to Z. When Off, it is sorted by kind (consoles, computers and so on) and then by name.", false),
             // The tab switches live together (owner 2026-12-10), in the order of the tab row, with the two choices that are about the same row.
             heading("interface.tabs.heading", "Tabs"),
             toggle("interface.favoritestab", "Show Favorites tab",
@@ -121,6 +123,7 @@ int InterfaceSettings::current(const std::string &id) const {
     if (id == "interface.gamestab") return s->showGamesTab() ? 1 : 0;
     if (id == "interface.arcadetab") return s->showArcadeTab() ? 1 : 0;
     if (id == "interface.arcadeconsoles") return s->showArcadeInConsoles() ? 1 : 0;
+    if (id == "interface.consolesbyname") return s->sortSystemsByName() ? 1 : 0;
     if (id == "interface.starttab") return indexOf(kStartTabValues, s->startTab());
     if (id == "interface.tabdisplay") return std::max(0, std::min(s->tabDisplay(), 2));
     if (id == "interface.theme") return s->colorTheme();
@@ -145,6 +148,7 @@ void InterfaceSettings::changed(const std::string &id, int value) {
     else if (id == "interface.gamestab") s->setShowGamesTab(on);                  // App::toggleGamesTab
     else if (id == "interface.arcadetab") s->setShowArcadeTab(on);           // App::toggleArcadeTab
     else if (id == "interface.arcadeconsoles") s->setShowArcadeInConsoles(on);
+    else if (id == "interface.consolesbyname") s->setSortSystemsByName(on);
     else if (id == "interface.starttab") s->setStartTab(kStartTabValues[std::max(0, std::min(value, 5))]);
     else if (id == "interface.tabdisplay") s->setTabDisplay(std::max(0, std::min(value, 2)));
     else if (id == "interface.theme") s->setColorTheme(value);

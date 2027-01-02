@@ -40,6 +40,8 @@ public:
     virtual bool arcadeTabVisible() const = 0;
     virtual bool showArcadeInConsoles() const = 0;
     virtual void setShowArcadeInConsoles(bool on) = 0;
+    virtual bool sortSystemsByName() const = 0;
+    virtual void setSortSystemsByName(bool on) = 0;
     virtual std::string startTab() const = 0;            // "home" "favorites" "playlists" "systems" "games" "arcade"
     virtual void setStartTab(const std::string &tab) = 0;
     virtual int tabDisplay() const = 0;                  // 0 Names, 1 Icons, 2 Both

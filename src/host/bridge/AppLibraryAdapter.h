@@ -36,6 +36,7 @@ public:
     std::vector<patsgui::CoreChoice> coreChoices(const patsgui::SystemId &system) override;
     bool chooseCore(const patsgui::SystemId &system, const std::string &choiceId) override;
     bool showArcadeInSystems() override;
+    bool systemsByName() override;
     bool arcadeVerdicts(std::vector<std::string> &working, std::vector<std::string> &broken) override;
     std::vector<patsgui::SystemId> systemsMissingBios() override;   // Systems tab: tiles of systems whose BIOS check found a gap   // Systems tab: the Classic "Show Arcade in Consoles" preference
     void setSystemHidden(const patsgui::SystemId &system, bool hidden) override;

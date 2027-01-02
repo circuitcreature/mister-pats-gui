@@ -3941,6 +3941,7 @@ components:
         showGamesTab: { type: boolean }
         showArcadeTab: { type: boolean }
         showArcadeInConsoles: { type: boolean }
+        sortSystemsByName: { type: boolean, description: "The Systems tab as one list by name. Off: by kind of system, then by name." }
         tabDisplay: { type: string, enum: [names, icons, both] }
         colorTheme: { type: string, enum: [MiSTer Pat, Nintendo, PlayStation, XBOX, Batman, Superman, Flash, Green Lantern, Iron Man, Gold, Silver, Mint, Barby, Violet, Amber, Teal, Ruby, Ice, Orange, Lime, Lavender, Coral] }
         darkMode: { type: boolean }

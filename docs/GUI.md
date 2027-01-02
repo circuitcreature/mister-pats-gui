@@ -437,7 +437,7 @@ avoiding runtime resizing there. Separate **Start sound** and **Menu sounds** sw
 available. Both sound options
 default to on. The start sound plays after the splash screen; menu sounds cover navigation,
 tab changes, and successful game launches. The menu-sounds switch controls those three cues together. **Show Arcade in Consoles** is off by
-default. Toggle settings show a round checkbox
+default, and so is **Sort consoles by name**, which shows the Consoles grid from A to Z instead of by kind first. Toggle settings show a round checkbox
 beside **On** or **Off** in a fixed-width value slot, keeping checkbox columns aligned. The
 dark-blue outline stays empty when off and contains an inset light-gray circle when on. The
 time-zone picker lists the

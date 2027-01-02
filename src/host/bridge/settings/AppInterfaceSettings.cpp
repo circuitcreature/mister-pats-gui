@@ -30,6 +30,8 @@ bool AppInterfaceSettings::arcadeTabVisible() const {
 
 bool AppInterfaceSettings::showArcadeInConsoles() const { return env_.context.preferences.showArcadeInConsoles(); }
 void AppInterfaceSettings::setShowArcadeInConsoles(bool on) { env_.context.preferences.setShowArcadeInConsoles(on); }
+bool AppInterfaceSettings::sortSystemsByName() const { return env_.context.preferences.sortSystemsByName(); }
+void AppInterfaceSettings::setSortSystemsByName(bool on) { env_.context.preferences.setSortSystemsByName(on); }
 
 std::string AppInterfaceSettings::startTab() const { return env_.context.preferences.startTab(); }
 void AppInterfaceSettings::setStartTab(const std::string &tab) { env_.context.preferences.setStartTab(tab); }

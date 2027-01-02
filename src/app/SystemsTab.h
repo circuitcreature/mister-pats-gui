@@ -48,6 +48,7 @@ private:
     int cursor_ = 0;                   // in shown_
     int manageCursor_ = 0;             // in all_
     std::vector<SystemId> noBios_;     // the systems whose BIOS check found a required file missing (the tile's second line)
+    bool byName_ = false;              // the "Sort consoles by name" preference as last read
     bool showArcade_ = false;          // the "Show Arcade in Consoles" preference as last read
     bool managing_ = false;            // the visibility list is open
     GridPage grid_;

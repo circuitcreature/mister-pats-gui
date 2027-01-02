@@ -35,6 +35,11 @@ Recently played say they are built in.
 
 Settings → System → Attract source can be one of your playlists. Games of systems the attract mode cannot play (computers, discs) are skipped; a playlist with nothing playable, or a deleted one, plays all games.
 
+## Planned
+
+Playlists in a system, import, and playlists from folders are specified in
+[ISSUE-19-playlists-in-systems.md](issues/ISSUE-19-playlists-in-systems.md) (draft, not built).
+
 ## Files
 
 `/media/fat/mister-pat/favorites.txt` is unchanged. Each playlist has an id (8 hex characters, never shown) and two files in `/media/fat/mister-pat/playlists/`:

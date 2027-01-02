@@ -5,6 +5,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **PC (486): more game collections.** Besides `_DOS Games`, the game list reads the launchers (`.mgl`) in every menu folder named `_... Games`, such as `_Windows 3.1 Games`, and in the folders below it. A game a collection repeats in its folders to browse by is listed once. Other menu folders, such as favorites, are not read, and files in `games/AO486` stay listed.
+
 ## [0.11.0] - 2027-01-01
 
 ### Added

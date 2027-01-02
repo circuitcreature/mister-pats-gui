@@ -148,37 +148,57 @@ std::string LibraryScan::statusLine() const {
 
 namespace {
 
-// DOS games come as launchers, not as files in the system's folder: a game of the MiSTer DOS collections (https://0mhz.net) is a .mgl in
-// "_DOS Games" that names the ao486 core and its own hard disk image (games/ao486/media/<game>/<game>.vhd). Every .mgl of a "_DOS Games"
-// folder on any drive whose <rbf> is the ao486 core is a game of the PC (486) system; it is started as it is, MiSTer reads the rest from it.
-bool namesAo486Core(const std::string &path) {
+// PC games come as launchers, not as files in the system's folder: a game of the MiSTer DOS collections (https://0mhz.net) is a .mgl in
+// "_DOS Games" that names the ao486 core and its own hard disk image (games/ao486/media/<game>/<game>.vhd). Every .mgl of a menu folder
+// named "_... Games" (SystemCatalog::isGamesMenuFolder) on any drive whose <rbf> is the ao486 core is a game of the PC (486) system; it is
+// started as it is, MiSTer reads the rest from it. `text` gets what the file says in lower case and without blanks.
+bool readAo486Launcher(const std::string &path, std::string &text) {
     std::ifstream in(path, std::ios::binary);
     if (!in) return false;
-    std::ostringstream text;
-    text << in.rdbuf();
-    std::string content = text.str();
-    if (content.size() > 16384) content.resize(16384);
-    for (char &c : content) c = char(std::tolower((unsigned char)c));
-    const size_t open = content.find("<rbf>");
-    const size_t close = content.find("</rbf>");
+    text.assign(16384, '\0');
+    in.read(&text[0], std::streamsize(text.size()));
+    text.resize(size_t(in.gcount()));
+    text.erase(std::remove_if(text.begin(), text.end(), [](char c) { return std::isspace((unsigned char)c) != 0; }), text.end());
+    for (char &c : text) c = char(std::tolower((unsigned char)c));
+    const size_t open = text.find("<rbf>");
+    const size_t close = text.find("</rbf>");
     if (open == std::string::npos || close == std::string::npos || close < open) return false;
-    return content.substr(open + 5, close - open - 5).find("ao486") != std::string::npos;
+    return text.substr(open + 5, close - open - 5).find("ao486") != std::string::npos;
 }
 
-std::vector<std::string> dosLaunchers(const std::vector<std::string> &roots) {
-    std::vector<std::string> found;
+std::vector<std::string> pcLaunchers(const std::vector<std::string> &roots) {
+    constexpr int kLevels = 2;   // folders below the menu folder: "_DOS Games/_Browse By Letter/_D"
+    std::vector<std::pair<std::string, int>> pending;
     for (const std::string &root : roots) {
-        const std::string folder = root + "/_DOS Games";
-        DIR *d = opendir(folder.c_str());
+        DIR *d = opendir(root.c_str());
+        if (!d) continue;
+        while (dirent *entry = readdir(d))
+            if (SystemCatalog::isGamesMenuFolder(entry->d_name)) pending.push_back({root + "/" + entry->d_name, 0});
+        closedir(d);
+    }
+    std::vector<std::pair<int, std::string>> files;   // folder level, path
+    while (!pending.empty()) {
+        const std::pair<std::string, int> current = pending.back();
+        pending.pop_back();
+        DIR *d = opendir(current.first.c_str());
         if (!d) continue;
         while (dirent *entry = readdir(d)) {
             const std::string name = entry->d_name;
-            if (name.size() < 5 || name[0] == '.' || strcasecmp(name.c_str() + name.size() - 4, ".mgl") != 0) continue;
-            const std::string full = folder + "/" + name;
-            if (namesAo486Core(full)) found.push_back(full);
+            if (name[0] == '.') continue;
+            const std::string full = current.first + "/" + name;
+            if (name.size() >= 5 && strcasecmp(name.c_str() + name.size() - 4, ".mgl") == 0) files.push_back({current.second, full});
+            else if (current.second < kLevels && !SystemCatalog::isIgnoredDirectory(name) && isDirectory(full)) pending.push_back({full, current.second + 1});
         }
         closedir(d);
     }
+    // A collection repeats its games in folders to browse by ("_Browse By Letter/_D/Dark Eye, The.mgl"): the same launcher again, at times
+    // under another name. The one nearest the top is the game.
+    std::sort(files.begin(), files.end());
+    std::vector<std::string> found;
+    std::set<std::string> seen;
+    std::string text;
+    for (const auto &file : files)
+        if (readAo486Launcher(file.second, text) && seen.insert(text).second) found.push_back(file.second);
     return found;
 }
 
@@ -217,7 +237,10 @@ std::vector<std::string> unpacked(const CatalogEntry &system, std::vector<std::s
 std::vector<std::string> LibraryScan::scanOne(const CatalogEntry &system) const {
     std::vector<std::string> games;
     std::vector<std::string> subdirectories;
-    if (strcasecmp(system.key.c_str(), "AO486") == 0) games = dosLaunchers(roots_);
+    if (strcasecmp(system.key.c_str(), "AO486") == 0) {
+        games = pcLaunchers(roots_);
+        if (maxTitlesPerSystem_ && games.size() > maxTitlesPerSystem_) games.resize(maxTitlesPerSystem_);
+    }
 
     DIR *d = opendir(system.dir.c_str());
     if (!d) return games;

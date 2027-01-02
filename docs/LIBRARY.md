@@ -74,9 +74,12 @@ config/AO486.CFG
 games/ao486/media/super cars international/super cars international.vhd
 ```
 
-The scan reads every `.mgl` in a `_DOS Games` folder on every drive and keeps the ones whose `<rbf>` is the ao486 core. Each is
+The scan reads every `.mgl` in the menu folders named `_... Games` (`_DOS Games`, `_Windows 3.1 Games`) at the top of every drive, and up
+to two folder levels below them, and keeps the ones whose `<rbf>` is the ao486 core. Other menu folders, such as favorites, are not read. A
+launcher that is there twice with the same content, as in the folders to browse by letter, is listed once. Each is
 one game of **PC (486)**, named like the file. It is started as it is: MiSTer loads the `.mgl`, which names the core, the hard
-disk image and the reset. Other `.mgl` files in the folder and the drivers in `games/AO486/drv` are no games.
+disk image and the reset. Other `.mgl` files in the folder and the drivers in `games/AO486/drv` are no games. Game files in
+`games/AO486` itself are listed next to the launchers.
 
 ## Disc systems
 

@@ -67,4 +67,8 @@ public:
 
     // Where games live, relative to a volume. Both layouts are in the wild.
     static std::vector<std::string> gameParents(const std::string &root);
+
+    // Whether a folder at the top of a volume holds game launchers (.mgl) by its name: "_DOS Games", "_Windows 3.1 Games". Every other
+    // folder of the MiSTer menu (favorites, cores, scripts) is the user's own and is not read.
+    static bool isGamesMenuFolder(const std::string &name);
 };

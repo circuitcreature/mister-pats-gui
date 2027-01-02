@@ -465,6 +465,30 @@ int main() {
         const Scanned dos = scan(card, dir);
         check(dos.count("AO486") == 1 && dos.has("AO486", "_DOS Games/Tetris Classic.mgl"),
               "PC (486): the launcher in _DOS Games is the game; the drivers, a launcher of another core and a text file are not");
+
+        // Other "_... Games" folders and the folders below them; not the rest of the menu.
+        auto put = [&](const std::string &path, const std::string &image, const char *blank) {
+            touch(card + "/" + path);
+            std::ofstream(card + "/" + path, std::ios::trunc) << "<mistergamedescription>" << blank << "<rbf>_Computer/ao486</rbf>" << blank
+                << "<file delay=\"0\" type=\"s\" index=\"2\" path=\"media/" << image << ".vhd\"/></mistergamedescription>";
+        };
+        put("_Windows 3.1 Games/Glider.mgl", "glider", "\n");
+        put("_DOS Games/A-M/Alone in the Dark.mgl", "alone", "\n");
+        put("_DOS Games/_Browse By Letter/_E/Dark Eye, The.mgl", "eye", " ");
+        put("_DOS Games/The Dark Eye.mgl", "eye", "\r\n");
+        put("_DOS Games/1/2/3/Too Deep.mgl", "deep", "\n");
+        put("_Favorites/A Favorite.mgl", "favorite", "\n");
+        put("_Computer/A Shortcut.mgl", "shortcut", "\n");
+        put("_Games/No Name.mgl", "noname", "\n");
+        touch(card + "/games/AO486/My Own Disk.vhd");
+
+        const Scanned pc = scan(card, dir);
+        check(pc.has("AO486", "_DOS Games/Tetris Classic.mgl") && pc.has("AO486", "_Windows 3.1 Games/Glider.mgl") &&
+                  pc.has("AO486", "_DOS Games/A-M/Alone in the Dark.mgl"), "PC (486): every _... Games folder is read, and the folders in it");
+        check(pc.has("AO486", "_DOS Games/The Dark Eye.mgl") && !pc.has("AO486", "_DOS Games/_Browse By Letter/_E/Dark Eye, The.mgl"),
+              "PC (486): the same launcher in a folder to browse by is not a second game");
+        check(pc.has("AO486", "games/AO486/My Own Disk.vhd"), "PC (486): the files in games/AO486 stay listed");
+        check(pc.count("AO486") == 5, "PC (486): favorites and the other menu folders are not read");
     }
 
     // ---- Search depth: a collection sorted into folders within folders (category, then letter range) needs more than the first level.

@@ -323,6 +323,11 @@ bool SystemCatalog::isIgnoredDirectory(const std::string &name) {
     return false;
 }
 
+bool SystemCatalog::isGamesMenuFolder(const std::string &name) {
+    static const std::string kEnd = " Games";
+    return name.size() > kEnd.size() + 1 && name[0] == '_' && strcasecmp(name.c_str() + name.size() - kEnd.size(), kEnd.c_str()) == 0;
+}
+
 bool SystemCatalog::looksLikeGame(const std::string &filename,
                                   const std::vector<std::string> &extensions) {
     const std::string ext = extensionOf(filename);

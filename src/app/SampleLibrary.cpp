@@ -298,12 +298,27 @@ std::vector<GameFolder> SampleLibrary::gameFolders(const SystemId &system) {
         for (int i = f; i < s->count; i += folderCount_ + 1) ++folder.games;
         folder.hidden = hiddenFolders_.count(system + "/" + folder.key) > 0;
         out.insert(f == folderCount_ ? out.begin() : out.end(), folder);   // the games in no folder come first
+        for (int sub = 0; sub < subfolderCount_ && f < 2 && f < folderCount_; ++sub) {
+            static const char *subs[] = {"Platform", "Racing", "Sports"};
+            GameFolder in;
+            in.key = folder.key + "/" + std::to_string(sub);
+            in.label = sub < 3 ? subs[sub] : "Subfolder " + number(sub + 1, 2);
+            in.parent = folder.key;
+            for (int i = f; i < s->count; i += folderCount_ + 1) in.games += subfolderOf(i) == in.key ? 1 : 0;
+            in.hidden = hiddenFolders_.count(system + "/" + in.key) > 0;
+            out.push_back(in);
+        }
     }
     return out;
 }
 
 bool SampleLibrary::inFolder(const SystemId &system, int index) const {
-    return system != folderSystem_ || folder_.empty() || std::to_string(index % (folderCount_ + 1)) == folder_;
+    return system != folderSystem_ || folder_.empty() || std::to_string(index % (folderCount_ + 1)) == folder_ || subfolderOf(index) == folder_;
+}
+
+std::string SampleLibrary::subfolderOf(int index) const {
+    const int folder = index % (folderCount_ + 1), sub = index / (folderCount_ + 1) % (subfolderCount_ + 1);
+    return folder < 2 && folder < folderCount_ && sub < subfolderCount_ ? std::to_string(folder) + "/" + std::to_string(sub) : std::string();
 }
 
 int SampleLibrary::gameCount(const SystemId &system, Works filter) {

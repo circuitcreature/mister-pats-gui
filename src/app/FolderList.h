@@ -3,6 +3,7 @@
 // The two dialogs behind the folder row of the Games tab. Up/Down move, LT/RT jump by letter, B closes.
 //   A on the row: the folders in it with their number of games, for a system with more folders than fit in the row. A chooses.
 //   X on the row: every folder of the system with a switch, as "Show or hide systems" in the Systems tab. A shows or hides at once.
+// A subfolder stands indented below its folder; hiding a folder takes its subfolders out of both.
 
 #include <string>
 #include <vector>
@@ -24,7 +25,7 @@ public:
     // Takes every event while open. Chosen: chosen() is the row. Toggled: toggled() is the folder with its new state.
     Out handle(Event event);
     int chosen() const { return row_; }
-    const GameFolder &toggled() const { return folders_[size_t(row_)]; }
+    const GameFolder &toggled() const { return folders_[toggled_]; }
     std::vector<ui::Hint> hints() const;
     void draw(ui::Painter &p, const ui::Theme &t, const ui::Rect &canvas);
 
@@ -33,10 +34,14 @@ public:
 
 private:
     void jumpLetter(int direction);
-    int rows() const { return int(folders_.size()) + (manage_ ? 0 : 1); }   // choosing has "All" first
-    std::string rowLabel(int row) const { return label(folders_, manage_ ? row + 1 : row); }
+    void readRows();
+    int rows() const { return int(rows_.size()); }
+    const GameFolder *folderAt(int row) const { return rows_[size_t(row)] > 0 ? &folders_[size_t(rows_[size_t(row)]) - 1] : nullptr; }   // null: all games
+    std::string rowLabel(int row) const { return label(folders_, rows_[size_t(row)]); }
     bool open_ = false, manage_ = false;
     std::vector<GameFolder> folders_;
+    std::vector<int> rows_;     // choosing: 0 = all games, then the folders from 1; switching: the folders, without the subfolders of a hidden one
+    size_t toggled_ = 0;
     int total_ = 0, row_ = 0, active_ = 0;
     ui::ListLayout list_;
 };

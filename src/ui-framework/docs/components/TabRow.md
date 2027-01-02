@@ -39,6 +39,16 @@ top bar, disabled        Home    Games    Systems                              u
 - Labels are short nouns or states ("Needs update", "All", "Up to date", "Changed").
 - A tab row shows no hint of its own; the key that switches it is named in the bottom bar.
 
+### Group
+
+```
+All    Main   | Action    Platform    Racing |   Puzzle        one label is open: the labels that belong to it follow it,
+                          ========                             on one band (`surfaceHi`, radius `row`, 12 to each side)
+```
+
+`group` is the open label and `groupSize` the number of labels behind it that belong to it; these are in the Faint tier. There is one group at
+most, and it shows only while the open label or one of its own is active. The band is no state of a label: the active one still has all three cues.
+
 ## States
 
 ```

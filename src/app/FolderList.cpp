@@ -35,6 +35,16 @@ std::string FolderList::label(const std::vector<GameFolder> &folders, int index)
     return f.label.empty() ? ui::Text::key("folders.main").str() : f.label;
 }
 
+void FolderList::readRows() {
+    rows_.clear();
+    if (!manage_) rows_.push_back(0);
+    bool parentHidden = false;
+    for (size_t i = 0; i < folders_.size(); ++i) {
+        if (folders_[i].parent.empty()) parentHidden = folders_[i].hidden;
+        if (folders_[i].parent.empty() || !parentHidden) rows_.push_back(int(i) + 1);
+    }
+}
+
 void FolderList::open(const std::vector<GameFolder> &folders, int total, int active) {
     folders_ = folders;
     total_ = total;
@@ -42,20 +52,25 @@ void FolderList::open(const std::vector<GameFolder> &folders, int total, int act
     list_ = ui::ListLayout();
     manage_ = false;
     open_ = true;
+    readRows();
 }
 
 void FolderList::openManage(const std::vector<GameFolder> &folders, const std::string &key) {
     if (folders.empty()) return;
     folders_ = folders;
-    row_ = 0;
-    for (size_t i = 0; i < folders_.size(); ++i) if (folders_[i].key == key) row_ = int(i);
     list_ = ui::ListLayout();
     manage_ = open_ = true;
+    readRows();
+    row_ = 0;
+    for (int i = 0; i < rows(); ++i) if (folderAt(i)->key == key) row_ = i;
 }
 
 void FolderList::jumpLetter(int direction) {
     const int last = rows() - 1;
-    auto at = [&](int row) { return !manage_ && row < 1 ? '\0' : initial(rowLabel(row)); };
+    auto at = [&](int row) {   // a subfolder has the letter of its folder, so a jump goes from folder to folder
+        while (folderAt(row) && !folderAt(row)->parent.empty()) --row;
+        return folderAt(row) ? initial(rowLabel(row)) : '\0';
+    };
     int row = row_;
     const char here = at(row);
     if (direction > 0) {
@@ -77,7 +92,9 @@ FolderList::Out FolderList::handle(Event event) {
         case Event::LetterNext: jumpLetter(event == Event::LetterNext ? 1 : -1); return Out::None;
         case Event::Confirm:
             if (!manage_) { close(); return Out::Chosen; }
-            folders_[size_t(row_)].hidden = !folders_[size_t(row_)].hidden;
+            toggled_ = size_t(rows_[size_t(row_)]) - 1;
+            folders_[toggled_].hidden = !folders_[toggled_].hidden;
+            readRows();   // the subfolders come below the row, so the cursor stays
             return Out::Toggled;
         default: return Out::None;
     }
@@ -98,8 +115,8 @@ void FolderList::draw(ui::Painter &p, const ui::Theme &t, const ui::Rect &canvas
     const int w = std::min(t.px(820), canvas.w - 2 * margin);
     const int headingH = p.lineHeight(FontRole::Bold, t.size(TextRole::Heading)) + t.px(Space::titleGap);
     int on = 0;
-    for (const GameFolder &f : folders_) on += f.hidden ? 0 : 1;
-    const std::string explain = manage_ ? format("folders.manage.explain", {std::to_string(on), std::to_string(rows)}) : std::string();
+    for (int i = 0; i < rows; ++i) on += folderAt(i) && !folderAt(i)->hidden ? 1 : 0;
+    const std::string explain = manage_ ? format("folders.manage.explain", {std::to_string(on), std::to_string(folders_.size())}) : std::string();
     const int explainH = manage_ ? int(wrapText(p, t, explain, TextRole::Body, false, w - 2 * pad).size()) * (p.lineHeight(FontRole::Regular, t.size(TextRole::Body)) + t.px(Space::lineExtra)) + t.px(Space::titleGap) : 0;
     const int titleH = headingH + explainH;
     const int frame = listItemFrameHeight(t, true), pitch = listItemPitch(t, true);
@@ -116,7 +133,7 @@ void FolderList::draw(ui::Painter &p, const ui::Theme &t, const ui::Rect &canvas
     p.pushClip({box.x - t.px(4), box.y - t.px(4), box.w + t.px(8), box.h + t.px(8)});
     for (int i = list_.scroll(); i < std::min(rows, list_.scroll() + list_.visibleRows()); ++i) {
         ListItemSpec item;
-        const GameFolder *folder = manage_ ? &folders_[size_t(i)] : i > 0 ? &folders_[size_t(i) - 1] : nullptr;   // null: all games
+        const GameFolder *folder = folderAt(i);
         item.kind = manage_ ? ListItemKind::Switch : ListItemKind::Choice;
         item.title = Text::data(rowLabel(i));
         if (!manage_) item.status = Text::data("");
@@ -125,7 +142,9 @@ void FolderList::draw(ui::Painter &p, const ui::Theme &t, const ui::Rect &canvas
         ListItemState st;
         st.cursor = i == row_;
         st.paneActive = true;
-        drawListItem(p, t, list_.row(i), item, st);
+        Rect at = list_.row(i);
+        const int indent = folder && !folder->parent.empty() ? t.px(40) : 0;
+        drawListItem(p, t, {at.x + indent, at.y, at.w - indent, at.h}, item, st);
     }
     drawScrollbar(p, t, {area.x, area.y, box.w, area.h}, rows, list_.visibleRows(), list_.scroll());
     p.popClip();

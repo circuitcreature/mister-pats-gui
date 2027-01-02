@@ -14,6 +14,8 @@ struct TabRowSpec {
     std::vector<Text> labels;
     int active = 0;
     bool focused = true;   // false: the row does not have the cursor, the underline is gray
+    // A label that is open, with the labels that belong to it behind it: on one band, those in the fainter tier. 0: none.
+    int group = 0, groupSize = 0;   // the open label, and how many follow it
 };
 // Height used by the row including the underline.
 int tabRowHeight(Painter &p, const Theme &t);

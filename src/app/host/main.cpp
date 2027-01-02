@@ -228,7 +228,7 @@ int main(int argc, char **argv) {
     services.settings = &sampleSettings.services();
     if (listSamples) {
         for (const std::string &line : sampleSettings.help()) std::printf("%s\n", line.c_str());
-        std::printf("folders=N   the Games tab: N folders in every system\n");
+        std::printf("folders=N   the Games tab: N folders in every system; folders=N/M: with M subfolders in the first two\n");
         return 0;
     }
     // The Accessibility sample starts from --look and drives the look afterwards (the device's look bridge does the same
@@ -257,7 +257,11 @@ int main(int argc, char **argv) {
         }
     };
     for (const auto &kv : sets) {
-        if (kv.first == "folders") { library.setFolders(std::atoi(kv.second.c_str())); continue; }   // the folder row of the Games tab
+        if (kv.first == "folders") {
+            const size_t slash = kv.second.find('/');
+            library.setFolders(std::atoi(kv.second.c_str()), slash == std::string::npos ? 0 : std::atoi(kv.second.c_str() + slash + 1));
+            continue;
+        }   // the folder row of the Games tab
         if (!sampleSettings.set(kv.first, kv.second)) { std::fprintf(stderr, "unknown sample state: %s=%s (see --list-samples)\n", kv.first.c_str(), kv.second.c_str()); return 2; }
     }
     patsgui::SystemValues values;

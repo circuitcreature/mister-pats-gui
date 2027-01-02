@@ -156,5 +156,66 @@ TEST(no_folder_row_without_folders_or_for_all_games) {
     CHECK(!s.onFolders());
 }
 
+// 120 games: 30 in each of Action (Platform, Racing), Puzzle (the same) and Role-playing (none), 30 in none.
+struct SubfolderScene : FolderScene {
+    SubfolderScene() { rig.library.setFolders(3, 2); tab.openSystem("sample-b"); tab.openSystem(system); key(Event::Up); }
+    std::string walk(Event e, int steps) {
+        std::string out;
+        while (steps-- > 0) { key(e); out += folder() + " "; }
+        return out;
+    }
+};
+
+TEST(subfolders_are_in_the_row_only_while_their_folder_is_open) {
+    SubfolderScene s;
+    CHECK_EQ(s.walk(Event::Right, 9), std::string("3 0 0/0 0/1 1 1/0 1/1 2  "));   // into each folder and out of it, then All
+    CHECK_EQ(s.walk(Event::Left, 5), std::string("2 1 0 3  "));                    // back: from folder to folder
+    s.walk(Event::Right, 2);
+    CHECK_EQ(s.games(), 30);      // a folder has the games of its subfolders
+    s.key(Event::Right);
+    CHECK_EQ(s.games(), 10);
+    CHECK_EQ(s.walk(Event::Left, 1), std::string("0 "));
+}
+
+TEST(subfolder_is_remembered) {
+    SubfolderScene s;
+    s.walk(Event::Right, 4);
+    s.tab.openSystem("sample-b");
+    s.tab.openSystem(s.system);
+    CHECK_EQ(s.folder(), std::string("0/1"));
+}
+
+TEST(subfolder_is_chosen_in_the_list_of_all_folders) {
+    SubfolderScene s;
+    s.key(Event::Confirm);
+    for (int i = 0; i < 7; ++i) s.key(Event::Down);   // Main, Action and its two, Puzzle and its two
+    s.key(Event::Confirm);
+    CHECK_EQ(s.folder(), std::string("1/1"));
+    s.key(Event::Confirm);
+    s.key(Event::LetterPrev);     // from folder to folder, past the subfolders
+    s.key(Event::Confirm);
+    CHECK_EQ(s.folder(), std::string("0"));
+}
+
+TEST(subfolder_hidden_goes_to_its_folder_and_a_hidden_folder_takes_them_along) {
+    SubfolderScene s;
+    s.walk(Event::Right, 3);
+    s.key(Event::X);
+    s.key(Event::Confirm);        // Platform
+    CHECK_EQ(s.folder(), std::string("0"));
+    s.key(Event::Up);
+    s.key(Event::Confirm);        // Action
+    CHECK_EQ(s.folder(), std::string());
+    s.key(Event::Down);           // the next row is Puzzle: the subfolders of Action are folded away
+    s.key(Event::Confirm);
+    s.key(Event::Back);
+    CHECK_EQ(s.walk(Event::Right, 3), std::string("3 2  "));
+    s.key(Event::X);
+    s.key(Event::Down);
+    s.key(Event::Confirm);        // Action back: Platform is still hidden, Racing is not
+    s.key(Event::Back);
+    CHECK_EQ(s.walk(Event::Right, 4), std::string("3 0 0/1 2 "));
+}
+
 }  // namespace
 }  // namespace tt

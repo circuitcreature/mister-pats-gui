@@ -190,6 +190,7 @@ struct GameFolder {
     std::string label;   // what is shown; empty: the games directly in the system's folder
     int games = 0;
     bool hidden = false; // the user took it out of the row; its games are still among all games
+    std::string parent;  // a folder in a folder: the key of that one, which comes before it in the list
 };
 
 // The arcade check: a walk over the drives' .mra files. It never runs on its own (it touches the drives);

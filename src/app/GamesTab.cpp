@@ -70,14 +70,24 @@ void GamesTab::setSystem(const SystemId &id) {
     readSystem();
 }
 
-// The folders of the system, with the one named `key` chosen (all games when it is gone or hidden).
+// The folders of the system, with the one named `key` chosen (when that is hidden or gone: the folder it is in, else all games).
 void GamesTab::readFolders(const std::string &key) {
     allFolders_ = arcade_ ? std::vector<GameFolder>() : library_.gameFolders(system_);
     folders_.clear();
-    for (const GameFolder &f : allFolders_) if (!f.hidden) folders_.push_back(f);
+    std::string parent;
+    bool parentHidden = false;
+    for (const GameFolder &f : allFolders_) {
+        if (f.parent.empty()) parentHidden = f.hidden;   // a folder comes before its subfolders and hides them along
+        if (f.key == key) parent = f.parent;
+        if (!f.hidden && (f.parent.empty() || !parentHidden)) folders_.push_back(f);
+    }
     folder_ = 0;
-    for (size_t i = 0; i < folders_.size(); ++i)
-        if (!key.empty() && folders_[i].key == key) folder_ = int(i) + 1;
+    auto choose = [&](const std::string &wanted) {
+        for (size_t i = 0; i < folders_.size() && folder_ == 0; ++i)
+            if (!wanted.empty() && folders_[i].key == wanted) folder_ = int(i) + 1;
+    };
+    choose(key);
+    choose(parent);
     if (!arcade_) library_.setGameFolder(system_, folderKey());
 }
 
@@ -91,7 +101,22 @@ void GamesTab::chooseFolder(int index) {
     readSystem();
 }
 
-// A switch of "Show or hide folders". Hiding the folder that is shown goes back to all games.
+std::vector<int> GamesTab::folderRow() const {
+    std::string open;
+    if (folder_ > 0) open = folders_[size_t(folder_) - 1].parent.empty() ? folderKey() : folders_[size_t(folder_) - 1].parent;
+    std::vector<int> row{0};
+    for (size_t i = 0; i < folders_.size(); ++i)
+        if (folders_[i].parent.empty() || folders_[i].parent == open) row.push_back(int(i) + 1);
+    return row;
+}
+
+void GamesTab::stepFolder(int direction) {
+    const std::vector<int> row = folderRow();
+    const int n = int(row.size()), at = int(std::find(row.begin(), row.end(), folder_) - row.begin());
+    chooseFolder(row[size_t((at + n + direction) % n)]);
+}
+
+// A switch of "Show or hide folders". Hiding the folder that is shown goes back to the one it is in, or to all games.
 void GamesTab::folderSwitched() {
     const GameFolder &changed = folderList_.toggled();
     const std::string before = folderKey();
@@ -294,10 +319,9 @@ bool GamesTab::handle(Event event) {
     }
     if (zone_ == Zone::Folders && !foldersShown()) zone_ = count() > 0 ? Zone::Games : Zone::Search;
     if (zone_ == Zone::Folders) {
-        const int n = int(folders_.size()) + 1;
         switch (event) {
-            case Event::Left: chooseFolder((folder_ + n - 1) % n); return true;
-            case Event::Right: chooseFolder((folder_ + 1) % n); return true;
+            case Event::Left: stepFolder(-1); return true;
+            case Event::Right: stepFolder(1); return true;
             case Event::Up: rememberFolder(); zone_ = Zone::Search; return true;
             case Event::Down: rememberFolder(); if (count() > 0) zone_ = Zone::Games; return true;
             case Event::Confirm: {
@@ -460,8 +484,13 @@ void GamesTab::draw(ui::Painter &p, const ui::Theme &t, const ui::Rect &c) {
     ui::Rect body = ui::drawPageHeader(p, t, c, headerSpec());
     if (foldersShown()) {
         ui::TabRowSpec row;
-        for (int i = 0; i <= int(folders_.size()); ++i) row.labels.push_back(Text::data(FolderList::label(folders_, i)));
-        row.active = folder_;
+        for (int i : folderRow()) {
+            if (i == folder_) row.active = int(row.labels.size());
+            if (i > 0 && !folders_[size_t(i) - 1].parent.empty()) {
+                if (row.groupSize++ == 0) row.group = int(row.labels.size()) - 1;
+            }
+            row.labels.push_back(Text::data(FolderList::label(folders_, i)));
+        }
         row.focused = zone_ == Zone::Folders;
         const int used = ui::drawTabRow(p, t, body, row) + t.px(16);
         body.y += used;

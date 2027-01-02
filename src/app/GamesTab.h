@@ -116,6 +116,9 @@ private:
     std::string folderKey() const { return folder_ > 0 && folder_ <= int(folders_.size()) ? folders_[size_t(folder_) - 1].key : std::string(); }
     void readFolders(const std::string &key);
     void chooseFolder(int index);
+    // The row: 0 and the folders (as folder_), with the subfolders of one folder only, the one that is chosen or whose subfolder is.
+    std::vector<int> folderRow() const;
+    void stepFolder(int direction);
     void folderSwitched();
     void rememberFolder() { if (!allFolders_.empty()) library_.rememberFolder(system_, folderKey()); }
 

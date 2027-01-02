@@ -312,7 +312,7 @@ const SubFolders &AppLibraryAdapter::foldersFor(const GameSystem &sys) {
 std::vector<GameFolder> AppLibraryAdapter::gameFolders(const SystemId &id) {
     std::vector<GameFolder> out;
     if (const GameSystem *sys = id.empty() ? nullptr : system(id))
-        for (const SubFolders::Folder &f : foldersFor(*sys).list()) out.push_back({f.key, f.label, f.games, FolderTabs::shared().hidden(sys->dbKey, f.key)});
+        for (const SubFolders::Folder &f : foldersFor(*sys).list()) out.push_back({f.key, f.label, f.games, FolderTabs::shared().hidden(sys->dbKey, f.key), f.parent});
     return out;
 }
 

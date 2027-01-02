@@ -964,16 +964,28 @@ int main() {
         const Game zipped = game("Gradius III", {"/g/SNES/Pack.zip/Gradius III.sfc"});
         const Game own = game("Star Fox", {"/g/SNES/Star Fox (USA)/Star Fox (USA).sfc"});
         const SubFolders f(snes, {contra, zelda, loose, zipped, own});
-        check(f.list().size() == 3, "folders: two folders and the loose games");
-        if (f.list().size() == 3) {
+        check(f.list().size() == 4, "folders: two folders, a subfolder and the loose games");
+        if (f.list().size() == 4) {
             check(f.list()[0].key == SubFolders::kLoose && f.list()[0].games == 3, "folders: loose, zipped and one-game folders are the main ones");
             check(f.list()[1].key == "europe" && f.list()[1].games == 1 && f.list()[2].key == "USA" && f.list()[2].games == 2,
                   "folders: by name, what is deeper counts for the first level, versions count in each folder");
+            check(f.list()[3].key == "USA/RPG" && f.list()[3].label == "RPG" && f.list()[3].parent == "USA" && f.list()[3].games == 1 && f.list()[2].parent.empty(),
+                  "folders: a subfolder follows its folder");
         }
         check(f.contains("USA", contra) && f.contains("europe", contra) && !f.contains("europe", zelda), "folders: contains");
         check(f.contains(SubFolders::kLoose, own) && !f.contains(SubFolders::kLoose, zelda), "folders: contains, the rest");
-        check(SubFolders(snes, {contra, zelda}).list().size() == 2, "folders: no rest without loose games");
-        check(SubFolders(snes, {zelda, game("Mario", {"/g/SNES/USA/Mario.sfc"})}).list().empty(), "folders: every game in one folder is no choice");
+        check(SubFolders(snes, {contra, zelda}).list().front().key == "europe", "folders: no rest without loose games");
+        check(SubFolders(snes, {game("Zelda", {"/g/SNES/USA/Zelda.sfc"}), game("Mario", {"/g/SNES/USA/Mario.sfc"})}).list().empty(), "folders: every game in one folder is no choice");
+        check(f.contains("USA/RPG", zelda) && !f.contains("USA/RPG", contra), "folders: contains, a subfolder");
+        const Game deep = game("Secret of Mana", {"/g/SNES/USA/RPG/Action/Secret of Mana.sfc"}), chrono = game("Chrono Trigger", {"/g/SNES/USA/@RPG/Chrono Trigger.sfc"});
+        const Game boxed = game("Tetris Attack", {"/g/SNES/USA/Tetris Attack (USA)/Tetris Attack (USA).sfc"}), hack = game("Mario X", {"/g/SNES/Hacks/Kaizo/Mario X.sfc"});
+        const Game hack2 = game("Mario Y", {"/g/SNES/Hacks/Kaizo/Mario Y.sfc"}), subZip = game("F-Zero", {"/g/SNES/USA/Pack.zip/F-Zero.sfc"}), usaRacing = game("Top Gear", {"/g/SNES/USA/racing/Top Gear.sfc"});
+        const SubFolders sub(snes, {contra, zelda, deep, chrono, boxed, hack, hack2, subZip, usaRacing});
+        std::string order;
+        for (const SubFolders::Folder &folder : sub.list()) order += folder.key + ":" + std::to_string(folder.games) + " ";
+        check(order == "europe:1 Hacks:2 USA:7 USA/racing:1 USA/RPG:3 ",
+              "folders: subfolders by name; deeper ones, signs, one-game folders and archives as above; none that holds all of its folder");
+        check(sub.contains("USA", boxed) && sub.contains("USA", deep) && sub.contains("USA/RPG", deep) && sub.contains("Hacks", hack), "folders: a folder has the games of its subfolders");
         const Game disk1 = game("Akira", {"/g/SNES/#disk/Akira.sfc"}), disk2 = game("Zanac", {"/g/SNES/disk/Zanac.sfc"}), mod = game("Super Demo World", {"/g/SNES/@Mods/Super Demo World.sfc"});
         const SubFolders signs(snes, {disk1, disk2, mod, loose});
         check(signs.list().size() == 3 && signs.list()[1].label == "disk" && signs.list()[1].games == 2 && signs.contains("disk", disk1) &&

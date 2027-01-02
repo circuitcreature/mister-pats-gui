@@ -46,7 +46,8 @@ public:
     void setGameFilter(const GameFilter &filter) override { if (filter != filter_) { filter_ = filter; ++revision_; } }
     // Folders: none until a test or the renderer turns them on. The games go round "Action", "Puzzle", "Role-playing" and no folder;
     // more than three folders: "Folder 04" and so on.
-    void setFolders(int count) { folderCount_ = count; lists_.clear(); ++revision_; }
+    // `subfolders`: so many in each of the first two folders, whose games go round them and none.
+    void setFolders(int count, int subfolders = 0) { folderCount_ = count; subfolderCount_ = subfolders; lists_.clear(); ++revision_; }
     std::vector<GameFolder> gameFolders(const SystemId &system) override;
     void setGameFolder(const SystemId &system, const std::string &key) override { if (system != folderSystem_ || key != folder_) { folderSystem_ = system; folder_ = key; ++revision_; } }
     std::string gameFolder() const { return folder_; }
@@ -188,11 +189,12 @@ private:
     ArcadeScanState scan_;
     bool gameInfo_ = true;
     GameFilter filter_;
-    int folderCount_ = 0;
+    int folderCount_ = 0, subfolderCount_ = 0;
     std::string folderSystem_, folder_;
     std::map<std::string, std::string> remembered_;
     std::set<std::string> hiddenFolders_;
     bool inFolder(const SystemId &system, int index) const;
+    std::string subfolderOf(int index) const;   // the key, "0/1"; empty: none
     static const char *genreOf(int index) { return index % 3 == 0 ? "Platform" : index % 3 == 1 ? "Puzzle" : "Sports"; }
     std::map<std::string, std::vector<Item>> lists_;
 };
